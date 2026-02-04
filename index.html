@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Nigeria National Grid Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/luxon@3.4.0"></script>
+    <script src="https://cdn.jsdelivr.net/npm/luxon@3.4.0/build/global/luxon.min.js"></script>
+    <style>
+        /* Base Styles for Mobile First */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #3b82f6;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --gray: #64748b;
+            --card-bg: #ffffff;
+            --shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        body {
+            background-color: #f1f5f9;
+            color: var(--dark);
+            line-height: 1.4;
+            font-size: 14px;
+            -webkit-text-size-adjust: 100%;
+        }
+        
+        .container {
+            width: 100%;
+            margin: 0 auto;
+            padding: 0.5rem;
+        }
+        
+        /* Header Styles - Mobile First */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .logo i {
+            font-size: 1.5rem;
+        }
+        
+        .logo h1 {
+            font-size: 1.2rem;
+            line-height: 1.3;
+        }
+        
+        .logo span {
+            font-weight: 300;
+            font-size: 0.75rem;
+            opacity: 0.9;
+        }
+        
+        .header-info {
+            text-align: center;
+        }
+        
+        .total-display {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+        
+        .last-updated {
+            font-size: 0.75rem;
+            opacity: 0.9;
+        }
+        
+        /* Grid Status - Mobile Grid */
+        .grid-status {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        
+        .status-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+        }
+        
+        .status-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .status-header h3 {
+            font-size: 0.9rem;
+            color: var(--primary);
+        }
+        
+        .status-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--secondary);
+            margin-bottom: 0.25rem;
+        }
+        
+        .status-trend {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 12px;
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-trend.down {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .status-trend.up {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+        
+        /* Charts Section - Stack on Mobile */
+        .charts-section {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        
+        .chart-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: var(--shadow);
+            height: 280px;
+        }
+        
+        .chart-card h3 {
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.25rem;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.9rem;
+        }
+        
+        .chart-subtitle {
+            font-size: 0.75rem;
+            color: var(--gray);
+            margin-top: -0.5rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        /* Data Table - Scrollable on Mobile */
+        .data-section {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1rem;
+        }
+        
+        .data-section h3 {
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 500px;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+            min-width: 800px;
+        }
+        
+        th {
+            background-color: #f1f5f9;
+            color: var(--primary);
+            font-weight: 600;
+            text-align: left;
+            padding: 0.5rem;
+            border-bottom: 2px solid #e2e8f0;
+            white-space: nowrap;
+            font-size: 0.75rem;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        td {
+            padding: 0.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.75rem;
+            white-space: nowrap;
+        }
+        
+        tr:hover {
+            background-color: #f8fafc;
+        }
+        
+        .low-grid {
+            background-color: #fef2f2;
+        }
+        
+        .peak-grid {
+            background-color: #f0f9ff;
+        }
+        
+        /* Add Data Form */
+        .add-data-form {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1rem;
+        }
+        
+        .add-data-form h3 {
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: var(--dark);
+            font-size: 0.75rem;
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 0.5rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            width: 100%;
+        }
+        
+        .form-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+        
+        button {
+            padding: 0.6rem 1rem;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            width: 100%;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #1e40af;
+        }
+        
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: var(--dark);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
+        
+        /* Auto-calculate total display */
+        .auto-total {
+            background: #f0f9ff;
+            border-radius: 4px;
+            padding: 0.75rem;
+            margin: 0.75rem 0;
+            text-align: center;
+            border: 1px solid #bae6fd;
+        }
+        
+        .auto-total-label {
+            font-size: 0.75rem;
+            color: #0369a1;
+            margin-bottom: 0.25rem;
+        }
+        
+        .auto-total-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 1rem;
+            color: var(--gray);
+            font-size: 0.75rem;
+            border-top: 1px solid #e2e8f0;
+            margin-top: 1rem;
+            line-height: 1.4;
+        }
+        
+        /* Loader */
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 1.5rem;
+        }
+        
+        .loader.active {
+            display: block;
+        }
+        
+        .spinner {
+            border: 3px solid #e2e8f0;
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 0.75rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Notification Styles */
+        .notification {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            left: 10px;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            color: white;
+            font-size: 0.85rem;
+        }
+        
+        .notification.success {
+            background-color: #10b981;
+        }
+        
+        .notification.error {
+            background-color: #ef4444;
+        }
+        
+        .notification.info {
+            background-color: #3b82f6;
+        }
+        
+        .notification-close {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 0;
+            margin-left: auto;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes slideOut {
+            from { transform: translateY(0); opacity: 1; }
+            to { transform: translateY(-20px); opacity: 0; }
+        }
+        
+        /* Record count */
+        .record-count {
+            font-size: 0.8rem;
+            color: var(--gray);
+            text-align: center;
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            background: #f8fafc;
+            border-radius: 4px;
+        }
+        
+        /* Tablet Styles */
+        @media (min-width: 768px) {
+            body {
+                font-size: 15px;
+            }
+            
+            .container {
+                padding: 1rem;
+                max-width: 1200px;
+            }
+            
+            header {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                padding: 1.25rem;
+            }
+            
+            .logo h1 {
+                font-size: 1.5rem;
+            }
+            
+            .logo span {
+                font-size: 0.85rem;
+            }
+            
+            .header-info {
+                text-align: right;
+            }
+            
+            .total-display {
+                font-size: 1.6rem;
+            }
+            
+            .last-updated {
+                font-size: 0.8rem;
+            }
+            
+            .grid-status {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1rem;
+            }
+            
+            .status-card {
+                padding: 1.25rem;
+            }
+            
+            .status-header h3 {
+                font-size: 1rem;
+            }
+            
+            .status-value {
+                font-size: 1.8rem;
+            }
+            
+            .status-trend {
+                font-size: 0.8rem;
+            }
+            
+            .charts-section {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+            
+            .chart-card {
+                height: 300px;
+                padding: 1.25rem;
+            }
+            
+            .chart-card h3 {
+                font-size: 1rem;
+            }
+            
+            .chart-subtitle {
+                font-size: 0.8rem;
+            }
+            
+            .data-section {
+                padding: 1.25rem;
+            }
+            
+            .data-section h3 {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+            
+            .table-container {
+                max-height: 600px;
+            }
+            
+            table {
+                font-size: 0.85rem;
+                min-width: 1000px;
+            }
+            
+            th, td {
+                padding: 0.6rem;
+                font-size: 0.85rem;
+            }
+            
+            .add-data-form {
+                padding: 1.25rem;
+            }
+            
+            .form-grid {
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                gap: 0.75rem;
+            }
+            
+            .form-group label {
+                font-size: 0.8rem;
+            }
+            
+            .form-buttons {
+                flex-direction: row;
+                justify-content: flex-end;
+            }
+            
+            button {
+                width: auto;
+                padding: 0.75rem 1.25rem;
+            }
+            
+            .notification {
+                left: auto;
+                right: 20px;
+                width: auto;
+                max-width: 400px;
+            }
+        }
+        
+        /* Desktop Styles */
+        @media (min-width: 1024px) {
+            .grid-status {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .status-card {
+                padding: 1.5rem;
+            }
+            
+            .status-value {
+                font-size: 2rem;
+            }
+            
+            .charts-section {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.5rem;
+            }
+            
+            .chart-card {
+                height: 350px;
+                padding: 1.5rem;
+            }
+            
+            .form-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 1rem;
+            }
+            
+            button {
+                padding: 0.75rem 1.5rem;
+            }
+            
+            .table-container {
+                max-height: 700px;
+            }
+        }
+        
+        /* Large Desktop */
+        @media (min-width: 1400px) {
+            .container {
+                max-width: 1400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-bolt"></i>
+                <div>
+                    <h1>Nigeria National Grid Dashboard</h1>
+                    <span>Real-time electricity distribution monitoring</span>
+                </div>
+            </div>
+            <div class="header-info">
+                <div class="total-display" id="current-total">Loading...</div>
+                <div class="last-updated" id="last-updated">Last updated: Loading...</div>
+            </div>
+        </header>
+        
+        <div class="grid-status">
+            <div class="status-card">
+                <div class="status-header">
+                    <h3>Current Grid Status</h3>
+                    <div class="status-trend" id="grid-trend">Loading...</div>
+                </div>
+                <div class="status-value" id="grid-status-value">Loading...</div>
+                <p style="font-size: 0.8rem;">National grid load as of latest reading</p>
+            </div>
+            
+            <div class="status-card">
+                <div class="status-header">
+                    <h3>Peak Load Today</h3>
+                    <div class="status-trend" id="peak-trend">Today</div>
+                </div>
+                <div class="status-value" id="peak-load">Loading...</div>
+                <p style="font-size: 0.8rem;">Highest recorded load in current period</p>
+            </div>
+            
+            <div class="status-card">
+                <div class="status-header">
+                    <h3>Average per DisCo</h3>
+                    <div class="status-trend" id="average-trend">Latest Reading</div>
+                </div>
+                <div class="status-value" id="average-load">Loading...</div>
+                <p style="font-size: 0.8rem;">Average load per distribution company</p>
+            </div>
+        </div>
+        
+        <div class="charts-section">
+            <div class="chart-card">
+                <h3>Grid Load Over Time (MW)</h3>
+                <div class="chart-subtitle">Last 15 readings</div>
+                <canvas id="loadChart"></canvas>
+            </div>
+            
+            <div class="chart-card">
+                <h3>Latest DisCo Distribution (MW)</h3>
+                <div class="chart-subtitle">Most recent reading breakdown</div>
+                <canvas id="discoChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="data-section">
+            <h3>
+                <div class="table-header">
+                    <span>All Grid Data</span>
+                    <button class="btn-secondary" id="refresh-data">
+                        <i class="fas fa-sync-alt"></i> Refresh All Data
+                    </button>
+                </div>
+            </h3>
+            <div class="loader" id="table-loader">
+                <div class="spinner"></div>
+                <p>Loading all data from Google Sheets...</p>
+            </div>
+            <div class="table-container" id="table-container">
+                <table id="grid-data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Abuja</th>
+                            <th>Eko</th>
+                            <th>Ikeja</th>
+                            <th>Ibadan</th>
+                            <th>Benin</th>
+                            <th>Enugu</th>
+                            <th>PHarcourt</th>
+                            <th>Kaduna</th>
+                            <th>Jos</th>
+                            <th>Yola</th>
+                            <th>Kano</th>
+                            <th>Total</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody id="grid-data-body">
+                        <!-- Data will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="record-count" id="record-count">
+                Loading records...
+            </div>
+        </div>
+        
+        <div class="add-data-form">
+            <h3><i class="fas fa-plus-circle"></i> Add New Grid Data</h3>
+            <p style="font-size: 0.85rem; margin-bottom: 1rem;">Add new readings to the Google Sheets database</p>
+            
+            <div class="loader" id="form-loader">
+                <div class="spinner"></div>
+                <p>Submitting data to Google Sheets...</p>
+            </div>
+            
+            <div id="form-content">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="date">Date</label>
+                        <input type="date" id="date" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="time">Time</label>
+                        <input type="time" id="time" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="abuja">Abuja (MW)</label>
+                        <input type="number" id="abuja" min="0" step="1" placeholder="MW" oninput="calculateTotal()">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="eko">Eko (MW)</label>
+                        <input type="number" id="eko" min="0" step="1" placeholder="MW" oninput="calculateTotal()">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="ikeja">Ikeja (MW)</label>
+                        <input type="number" id="ikeja" min="0" step="1" placeholder="MW" oninput="calculateTotal()">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="ibadan">Ibadan (MW)</label>
+                        <input type="number" id="ibadan" min="0" step="1" placeholder="MW" oninput="calculateTotal()">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="benin">Benin (MW)</label>
+                        <input type="number" id="benin" min="0" step="1" placeholder="MW" oninput="calculateTotal()">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="enugu">Enugu (MW)</label>
+                        <input type="number" id="enugu" min="0" step="1" placeholder="MW" oninput="calculateTotal()">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="pharcourt">PHarcourt (MW)</label>
+                        <input type="number" id="pharcourt" min="0" step="1" placeholder="MW" oninput="calculateTotal()">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="kaduna">Kaduna (MW)</label>
+                        <input type="number" id="kaduna" min="0" step="1" placeholder="MW" oninput="calculateTotal()">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="jos">Jos (MW)</label>
+                        <input type="number" id="jos" min="0" step="1" placeholder="MW" oninput="calculateTotal()">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="yola">Yola (MW)</label>
+                        <input type="number" id="yola" min="0" step="1" placeholder="MW" oninput="calculateTotal()">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="kano">Kano (MW)</label>
+                        <input type="number" id="kano" min="0" step="1" placeholder="MW" oninput="calculateTotal()">
+                    </div>
+                </div>
+                
+                <div class="auto-total">
+                    <div class="auto-total-label">Auto-calculated Total</div>
+                    <div class="auto-total-value" id="calculated-total">0 MW</div>
+                    <input type="hidden" id="total" name="total">
+                </div>
+                
+                <div class="form-group">
+                    <label for="notes">Notes</label>
+                    <textarea id="notes" rows="2" placeholder="e.g., Afternoon peak, Evening update, Grid collapse phase, etc."></textarea>
+                </div>
+                
+                <div class="form-buttons">
+                    <button class="btn-secondary" id="clear-form">
+                        <i class="fas fa-times"></i> Clear
+                    </button>
+                    <button class="btn-secondary" id="calculate-btn">
+                        <i class="fas fa-calculator"></i> Calculate
+                    </button>
+                    <button class="btn-primary" id="submit-data">
+                        <i class="fas fa-paper-plane"></i> Submit to Sheets
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Nigeria National Grid Dashboard &copy; 2026 | Connected to Google Sheets Backend</p>
+            <p>Real-time data from Nigeria Electricity Distribution Companies</p>
+            <p>Mobile Optimized | Auto-refresh every 2 minutes</p>
+        </footer>
+    </div>
+
+    <script>
+        // ============================================
+        // GOOGLE SHEETS CONFIGURATION
+        // ============================================
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx43FSDzsqvIR3aNOvgxZ5z71uduV19TrM3kEvHMbmN_V2xROlDxdBI6inaS3ha7p89yg/exec';
+        const DateTime = luxon.DateTime;
+
+        // ============================================
+        // GOOGLE SHEETS API CLASS (Working Version)
+        // ============================================
+        class GoogleSheetsAPI {
+            constructor(baseUrl) {
+                this.baseUrl = baseUrl;
+            }
+            
+            // ALWAYS use GET for reliability from file:// or localhost
+            async call(method, data = {}) {
+                const encodedData = encodeURIComponent(JSON.stringify(data));
+                const url = `${this.baseUrl}?method=${method}&data=${encodedData}`;
+                
+                console.log('Google Sheets API Call:', { method, data, url });
+                
+                try {
+                    const response = await fetch(url);
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    
+                    const result = await response.json();
+                    console.log('API Response:', result);
+                    
+                    return result;
+                } catch (error) {
+                    console.error('Google Sheets API Error:', error);
+                    throw error;
+                }
+            }
+        }
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        const api = new GoogleSheetsAPI(APPS_SCRIPT_URL);
+        let gridData = [];
+        let loadChart = null;
+        let discoChart = null;
+
+        // DOM Elements
+        const gridDataBody = document.getElementById('grid-data-body');
+        const currentTotal = document.getElementById('current-total');
+        const lastUpdated = document.getElementById('last-updated');
+        const gridStatusValue = document.getElementById('grid-status-value');
+        const gridTrend = document.getElementById('grid-trend');
+        const peakLoad = document.getElementById('peak-load');
+        const peakTrend = document.getElementById('peak-trend');
+        const averageLoad = document.getElementById('average-load');
+        const averageTrend = document.getElementById('average-trend');
+        const tableLoader = document.getElementById('table-loader');
+        const formLoader = document.getElementById('form-loader');
+        const formContent = document.getElementById('form-content');
+        const refreshButton = document.getElementById('refresh-data');
+        const submitButton = document.getElementById('submit-data');
+        const clearButton = document.getElementById('clear-form');
+        const calculateButton = document.getElementById('calculate-btn');
+        const recordCount = document.getElementById('record-count');
+        const tableContainer = document.getElementById('table-container');
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Dashboard initialized');
+            
+            // Set default date and time
+            setDefaultDateTime();
+            
+            // Set up event listeners
+            refreshButton.addEventListener('click', loadDataFromSheets);
+            submitButton.addEventListener('click', submitDataToSheets);
+            clearButton.addEventListener('click', clearForm);
+            calculateButton.addEventListener('click', calculateTotal);
+            
+            // Load initial data
+            loadDataFromSheets();
+            
+            // Auto-refresh data every 2 minutes
+            setInterval(() => {
+                loadDataFromSheets();
+                showNotification('Auto-refreshed data', 'info');
+            }, 120000);
+        });
+
+        // ============================================
+        // DATE/TIME FIXING FUNCTIONS
+        // ============================================
+        function fixTimeFormat(timeString) {
+            if (!timeString) return '';
+            
+            // If it's already in HH:MM format, return it
+            if (/^\d{1,2}:\d{2}$/.test(timeString)) {
+                return timeString;
+            }
+            
+            // If it's a date string like "1899-12-30T18:40:00.000Z"
+            if (timeString.includes('T')) {
+                try {
+                    const date = new Date(timeString);
+                    const hours = String(date.getHours()).padStart(2, '0');
+                    const minutes = String(date.getMinutes()).padStart(2, '0');
+                    return `${hours}:${minutes}`;
+                } catch (e) {
+                    console.error('Error parsing time:', e);
+                }
+            }
+            
+            // If it's a decimal time from Google Sheets (like 0.77777778)
+            if (timeString.includes('.')) {
+                try {
+                    const decimalTime = parseFloat(timeString);
+                    const totalMinutes = Math.floor(decimalTime * 24 * 60);
+                    const hours = Math.floor(totalMinutes / 60);
+                    const minutes = totalMinutes % 60;
+                    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+                } catch (e) {
+                    console.error('Error converting decimal time:', e);
+                }
+            }
+            
+            // Try to extract HH:MM from any string
+            const timeMatch = timeString.match(/(\d{1,2}):(\d{2})/);
+            if (timeMatch) {
+                const hours = String(timeMatch[1]).padStart(2, '0');
+                const minutes = String(timeMatch[2]).padStart(2, '0');
+                return `${hours}:${minutes}`;
+            }
+            
+            return timeString;
+        }
+
+        function formatDateForDisplay(dateString) {
+            if (!dateString) return '';
+            
+            // Handle different date formats
+            let date;
+            if (dateString.includes('T')) {
+                // ISO format like "2025-12-16T23:00:00.000Z"
+                date = new Date(dateString);
+            } else {
+                // Simple format like "2025-12-16"
+                date = new Date(dateString + 'T00:00:00');
+            }
+            
+            // Format as DD/MM/YYYY
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+            
+            return `${day}/${month}/${year}`;
+        }
+
+        // ============================================
+        // SORTING FUNCTIONS
+        // ============================================
+        function sortDataNewestFirst(data) {
+            return [...data].sort((a, b) => {
+                // Create Date objects for comparison
+                const dateA = new Date(`${a.Date}T${a.Time || '00:00:00'}`);
+                const dateB = new Date(`${b.Date}T${b.Time || '00:00:00'}`);
+                return dateB - dateA; // Newest first
+            });
+        }
+
+        function sortDataOldestFirst(data) {
+            return [...data].sort((a, b) => {
+                // Create Date objects for comparison
+                const dateA = new Date(`${a.Date}T${a.Time || '00:00:00'}`);
+                const dateB = new Date(`${b.Date}T${b.Time || '00:00:00'}`);
+                return dateA - dateB; // Oldest first
+            });
+        }
+
+        // ============================================
+        // DATA LOADING FUNCTIONS
+        // ============================================
+        async function loadDataFromSheets() {
+            console.log('Loading data from Google Sheets...');
+            tableLoader.classList.add('active');
+            recordCount.textContent = 'Loading records...';
+            
+            try {
+                // Use the working READ_ALL method from our Apps Script
+                const result = await api.call('READ_ALL');
+                
+                if (result.success) {
+                    gridData = result.records;
+                    console.log(`Loaded ${gridData.length} records from Google Sheets`);
+                    
+                    // Fix time formats in all records
+                    gridData.forEach(record => {
+                        if (record.Time) {
+                            record.Time = fixTimeFormat(record.Time);
+                        }
+                    });
+                    
+                    // Debug: Log the raw data to see what we're getting
+                    console.log('First few records:', gridData.slice(0, 3));
+                    console.log('Last few records:', gridData.slice(-3));
+                    
+                    // Update the table with ALL data (OLDEST FIRST - new design)
+                    updateDataTable();
+                    
+                    // Update charts (oldest first for chronological order)
+                    updateCharts();
+                    
+                    // Update dashboard stats (ALWAYS find actual newest)
+                    updateDashboardStats();
+                    
+                    // Update record count
+                    recordCount.textContent = `Showing ${gridData.length} records from Google Sheets`;
+                    
+                    // Show success message
+                    showNotification(`✅ Loaded ${gridData.length} records from Google Sheets`, 'success');
+                    
+                } else {
+                    throw new Error(result.message || 'Failed to load data from Google Sheets');
+                }
+                
+            } catch (error) {
+                console.error('Error loading data:', error);
+                showNotification(`❌ Error: ${error.message}`, 'error');
+                recordCount.textContent = 'Error loading data. Please try again.';
+                
+                // Show empty state
+                gridDataBody.innerHTML = `
+                    <tr>
+                        <td colspan="15" style="text-align: center; padding: 2rem;">
+                            <p style="color: var(--danger);">Failed to load data from Google Sheets</p>
+                            <p style="color: var(--gray); font-size: 0.8rem;">Check console for details</p>
+                            <button class="btn-primary" onclick="loadDataFromSheets()" style="margin-top: 1rem;">
+                                <i class="fas fa-redo"></i> Retry
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            } finally {
+                tableLoader.classList.remove('active');
+            }
+        }
+
+        // ============================================
+        // FORM SUBMISSION FUNCTION
+        // ============================================
+        async function submitDataToSheets() {
+            console.log('Submitting data to Google Sheets...');
+            
+            // Get form values
+            const date = document.getElementById('date').value;
+            const time = document.getElementById('time').value;
+            
+            // Validate form
+            if (!date || !time) {
+                showNotification('Please fill in date and time', 'error');
+                return;
+            }
+            
+            // Calculate total
+            const total = calculateTotal();
+            
+            // Create data object matching Google Sheets structure
+            const data = {
+                Date: date,
+                Time: time,
+                AbujaDisCo: parseFloat(document.getElementById('abuja').value) || 0,
+                EkoDisCo: parseFloat(document.getElementById('eko').value) || 0,
+                IkejaDisCo: parseFloat(document.getElementById('ikeja').value) || 0,
+                IbadanDisCo: parseFloat(document.getElementById('ibadan').value) || 0,
+                BeninDisCo: parseFloat(document.getElementById('benin').value) || 0,
+                EnuguDisCo: parseFloat(document.getElementById('enugu').value) || 0,
+                PHarcourtDisCo: parseFloat(document.getElementById('pharcourt').value) || 0,
+                KadunaDisCo: parseFloat(document.getElementById('kaduna').value) || 0,
+                JosDisCo: parseFloat(document.getElementById('jos').value) || 0,
+                YolaDisCo: parseFloat(document.getElementById('yola').value) || 0,
+                KanoDisCo: parseFloat(document.getElementById('kano').value) || 0,
+                Total: total,
+                Notes: document.getElementById('notes').value || ''
+            };
+            
+            console.log('Submitting data:', data);
+            
+            // Show loader
+            formLoader.classList.add('active');
+            formContent.style.opacity = '0.5';
+            formContent.style.pointerEvents = 'none';
+            
+            try {
+                // Use the CREATE method from our Apps Script
+                const result = await api.call('CREATE', data);
+                
+                if (result.success) {
+                    console.log('Data submitted successfully:', result);
+                    
+                    // Clear form
+                    clearForm();
+                    
+                    // Reload data from Google Sheets
+                    await loadDataFromSheets();
+                    
+                    // Show success message
+                    showNotification(`✅ Data submitted successfully! Total: ${result.total} MW`, 'success');
+                    
+                } else {
+                    throw new Error(result.message || 'Failed to submit data');
+                }
+                
+            } catch (error) {
+                console.error('Error submitting data:', error);
+                showNotification(`❌ Error: ${error.message}`, 'error');
+            } finally {
+                formLoader.classList.remove('active');
+                formContent.style.opacity = '1';
+                formContent.style.pointerEvents = 'auto';
+            }
+        }
+
+        // ============================================
+        // FIND LATEST RECORD FUNCTION
+        // ============================================
+        function findLatestRecord() {
+            if (gridData.length === 0) return null;
+            
+            let latestRecord = gridData[0];
+            let latestTimestamp = 0;
+            
+            for (let i = 0; i < gridData.length; i++) {
+                const record = gridData[i];
+                try {
+                    // Parse date and time to create a timestamp
+                    const dateStr = record.Date;
+                    const timeStr = record.Time || '00:00';
+                    
+                    // Handle different date formats
+                    let datePart;
+                    if (dateStr.includes('T')) {
+                        // ISO format
+                        datePart = dateStr.split('T')[0];
+                    } else {
+                        datePart = dateStr;
+                    }
+                    
+                    // Combine date and time
+                    const dateTimeStr = `${datePart}T${timeStr}:00`;
+                    const timestamp = new Date(dateTimeStr).getTime();
+                    
+                    if (!isNaN(timestamp) && timestamp > latestTimestamp) {
+                        latestTimestamp = timestamp;
+                        latestRecord = record;
+                    }
+                } catch (e) {
+                    console.error('Error parsing date/time for record:', record, e);
+                }
+            }
+            
+            console.log('Found latest record:', latestRecord);
+            console.log('Latest timestamp:', new Date(latestTimestamp));
+            
+            return latestRecord;
+        }
+
+        // ============================================
+        // UPDATE FUNCTIONS
+        // ============================================
+        function updateDataTable() {
+            gridDataBody.innerHTML = '';
+            
+            if (gridData.length === 0) {
+                gridDataBody.innerHTML = `
+                    <tr>
+                        <td colspan="15" style="text-align: center; padding: 2rem;">
+                            <p style="color: var(--gray);">No data available in Google Sheets</p>
+                            <button class="btn-primary" onclick="document.querySelector('.add-data-form').scrollIntoView({behavior: 'smooth'})" style="margin-top: 1rem;">
+                                <i class="fas fa-plus-circle"></i> Add First Data Point
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            // Sort data by date and time (OLDEST FIRST for table - new design)
+            const sortedDataForTable = sortDataOldestFirst(gridData);
+            
+            // Find peak value for highlighting
+            const peakValue = Math.max(...gridData.map(row => parseInt(row.Total) || 0));
+            
+            // Show ALL data (no limit)
+            sortedDataForTable.forEach(row => {
+                const tr = document.createElement('tr');
+                const total = parseInt(row.Total) || 0;
+                
+                // Highlight rows with very low grid totals
+                if (total < 1000) {
+                    tr.classList.add('low-grid');
+                }
+                
+                // Highlight peak rows
+                if (total === peakValue && peakValue > 0) {
+                    tr.classList.add('peak-grid');
+                }
+                
+                // Format date and time properly
+                const displayDate = formatDateForDisplay(row.Date);
+                const displayTime = fixTimeFormat(row.Time);
+                
+                tr.innerHTML = `
+                    <td>${displayDate}</td>
+                    <td>${displayTime}</td>
+                    <td>${formatNumber(row.AbuyaDisCo || row.AbujaDisCo)}</td>
+                    <td>${formatNumber(row.EkoDisCo)}</td>
+                    <td>${formatNumber(row.IkejaDisCo)}</td>
+                    <td>${formatNumber(row.IbadanDisCo)}</td>
+                    <td>${formatNumber(row.BeninDisCo)}</td>
+                    <td>${formatNumber(row.EnuguDisCo)}</td>
+                    <td>${formatNumber(row.PHarcourtDisCo)}</td>
+                    <td>${formatNumber(row.KadunaDisCo)}</td>
+                    <td>${formatNumber(row.JosDisCo)}</td>
+                    <td>${formatNumber(row.YolaDisCo)}</td>
+                    <td>${formatNumber(row.KanoDisCo)}</td>
+                    <td><strong>${formatNumber(total)}</strong></td>
+                    <td style="font-size: 0.7rem; min-width: 150px;">${row.Notes || ''}</td>
+                `;
+                
+                gridDataBody.appendChild(tr);
+            });
+            
+            // Scroll to bottom of table to show newest data
+            setTimeout(() => {
+                tableContainer.scrollTop = tableContainer.scrollHeight;
+            }, 100);
+        }
+
+        function updateCharts() {
+            if (gridData.length === 0) return;
+            
+            // For charts, we want OLDEST FIRST for chronological order
+            const sortedDataForChart = sortDataOldestFirst(gridData);
+            
+            // Show last 15 records for chart readability
+            const chartCount = Math.min(15, sortedDataForChart.length);
+            const chartData = sortedDataForChart.slice(-chartCount);
+            
+            // Format labels properly for chart
+            const labels = chartData.map(row => {
+                const date = formatDateForDisplay(row.Date);
+                const time = fixTimeFormat(row.Time);
+                return window.innerWidth < 768 ? `${date}\n${time}` : `${date} ${time}`;
+            });
+            
+            const totals = chartData.map(row => parseInt(row.Total) || 0);
+            
+            // Get LATEST disco distribution - use findLatestRecord function
+            const latestData = findLatestRecord();
+            
+            if (!latestData) {
+                console.error('No latest data found for disco chart');
+                return;
+            }
+            
+            console.log('Using latest data for disco chart:', latestData);
+            
+            const discoLabels = ['Abuja', 'Eko', 'Ikeja', 'Ibadan', 'Benin', 'Enugu', 'PH', 'Kaduna', 'Jos', 'Yola', 'Kano'];
+            const discoValues = [
+                parseInt(latestData.AbuyaDisCo || latestData.AbujaDisCo) || 0,
+                parseInt(latestData.EkoDisCo) || 0,
+                parseInt(latestData.IkejaDisCo) || 0,
+                parseInt(latestData.IbadanDisCo) || 0,
+                parseInt(latestData.BeninDisCo) || 0,
+                parseInt(latestData.EnuguDisCo) || 0,
+                parseInt(latestData.PHarcourtDisCo) || 0,
+                parseInt(latestData.KadunaDisCo) || 0,
+                parseInt(latestData.JosDisCo) || 0,
+                parseInt(latestData.YolaDisCo) || 0,
+                parseInt(latestData.KanoDisCo) || 0
+            ];
+            
+            // Grid Load Over Time Chart
+            const loadCtx = document.getElementById('loadChart').getContext('2d');
+            
+            if (loadChart) {
+                loadChart.destroy();
+            }
+            
+            loadChart = new Chart(loadCtx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Total Grid Load (MW)',
+                        data: totals,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                font: {
+                                    size: window.innerWidth < 768 ? 10 : 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Load: ${formatNumber(context.raw)} MW`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                font: {
+                                    size: window.innerWidth < 768 ? 9 : 11
+                                },
+                                callback: function(value) {
+                                    return formatNumber(value);
+                                }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: {
+                                    size: window.innerWidth < 768 ? 8 : 10
+                                },
+                                maxRotation: window.innerWidth < 768 ? 45 : 0
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Latest DisCo Distribution Chart
+            const discoCtx = document.getElementById('discoChart').getContext('2d');
+            
+            if (discoChart) {
+                discoChart.destroy();
+            }
+            
+            discoChart = new Chart(discoCtx, {
+                type: 'bar',
+                data: {
+                    labels: discoLabels,
+                    datasets: [{
+                        label: 'Latest Load (MW)',
+                        data: discoValues,
+                        backgroundColor: [
+                            '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
+                            '#ec4899', '#06b6d4', '#84cc16', '#f97316', '#6366f1', '#14b8a6'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const total = discoValues.reduce((a, b) => a + b, 0);
+                                    const percentage = total > 0 ? ((context.raw / total) * 100).toFixed(1) : 0;
+                                    return `${context.label}: ${formatNumber(context.raw)} MW (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Megawatts (MW)',
+                                font: {
+                                    size: window.innerWidth < 768 ? 10 : 12
+                                }
+                            },
+                            ticks: {
+                                font: {
+                                    size: window.innerWidth < 768 ? 9 : 11
+                                },
+                                callback: function(value) {
+                                    return formatNumber(value);
+                                }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: {
+                                    size: window.innerWidth < 768 ? 8 : 10
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateDashboardStats() {
+            if (gridData.length === 0) {
+                currentTotal.textContent = 'No Data';
+                lastUpdated.textContent = 'Last updated: Never';
+                gridStatusValue.textContent = 'No Data';
+                gridTrend.textContent = 'No Data';
+                peakLoad.textContent = 'No Data';
+                averageLoad.textContent = 'No Data';
+                return;
+            }
+            
+            // Find the ACTUAL newest record using our dedicated function
+            const latestData = findLatestRecord();
+            
+            if (!latestData) {
+                console.error('No latest data found for dashboard stats');
+                return;
+            }
+            
+            const latestTotal = parseInt(latestData.Total) || 0;
+            
+            console.log('Dashboard stats using latest data:', latestData);
+            
+            // Format date and time properly for display
+            const displayDate = formatDateForDisplay(latestData.Date);
+            const displayTime = fixTimeFormat(latestData.Time);
+            const latestDateTimeDisplay = `${displayDate} ${displayTime}`;
+            
+            // Update current total and last updated
+            currentTotal.textContent = `${formatNumber(latestTotal)} MW`;
+            lastUpdated.textContent = `Last updated: ${latestDateTimeDisplay}`;
+            gridStatusValue.textContent = `${formatNumber(latestTotal)} MW`;
+            
+            // SIMPLE FIX: Calculate average per DisCo (Total / 11)
+            const averagePerDisCo = Math.round(latestTotal / 11);
+            averageLoad.textContent = `${formatNumber(averagePerDisCo)} MW`;
+            averageTrend.textContent = 'Per DisCo';
+            averageTrend.className = 'status-trend';
+            
+            // Calculate today's peak (highest total for today)
+            const today = new Date();
+            const todayString = today.toISOString().split('T')[0];
+            
+            const todayData = gridData.filter(row => {
+                let rowDate;
+                if (row.Date.includes('T')) {
+                    rowDate = row.Date.split('T')[0];
+                } else {
+                    rowDate = row.Date;
+                }
+                return rowDate === todayString;
+            });
+            
+            let todayPeak = 0;
+            
+            if (todayData.length > 0) {
+                // Calculate peak for today (highest total)
+                todayPeak = Math.max(...todayData.map(row => parseInt(row.Total) || 0));
+            } else {
+                // If no data for today, use overall peak
+                todayPeak = Math.max(...gridData.map(row => parseInt(row.Total) || 0));
+            }
+            
+            peakLoad.textContent = `${formatNumber(todayPeak)} MW`;
+            
+            // Determine grid trend (compare latest with previous)
+            const allSortedByDate = [...gridData].sort((a, b) => {
+                const dateA = new Date(`${a.Date}T${a.Time || '00:00:00'}`);
+                const dateB = new Date(`${b.Date}T${b.Time || '00:00:00'}`);
+                return dateB - dateA; // Newest first
+            });
+            
+            if (allSortedByDate.length >= 2) {
+                const prevData = allSortedByDate[1];
+                const prevTotal = parseInt(prevData.Total) || 0;
+                
+                if (latestTotal > prevTotal + 100) {
+                    gridTrend.textContent = 'Increasing ↑';
+                    gridTrend.className = 'status-trend up';
+                } else if (latestTotal < prevTotal - 100) {
+                    gridTrend.textContent = 'Decreasing ↓';
+                    gridTrend.className = 'status-trend down';
+                } else {
+                    gridTrend.textContent = 'Stable →';
+                    gridTrend.className = 'status-trend';
+                }
+            } else {
+                gridTrend.textContent = 'Single reading';
+                gridTrend.className = 'status-trend';
+            }
+        }
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+        function setDefaultDateTime() {
+            const now = new Date();
+            const dateInput = document.getElementById('date');
+            const timeInput = document.getElementById('time');
+            
+            // Format date as YYYY-MM-DD
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            dateInput.value = `${year}-${month}-${day}`;
+            
+            // Format time as HH:MM
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            timeInput.value = `${hours}:${minutes}`;
+        }
+
+        function calculateTotal() {
+            const discoFields = [
+                'abuja', 'eko', 'ikeja', 'ibadan', 'benin', 'enugu', 
+                'pharcourt', 'kaduna', 'jos', 'yola', 'kano'
+            ];
+            
+            let total = 0;
+            discoFields.forEach(field => {
+                const value = parseFloat(document.getElementById(field).value) || 0;
+                total += value;
+            });
+            
+            document.getElementById('calculated-total').textContent = `${formatNumber(total)} MW`;
+            document.getElementById('total').value = total;
+            
+            return total;
+        }
+
+        function clearForm() {
+            // Clear all number inputs
+            const numberInputs = [
+                'abuja', 'eko', 'ikeja', 'ibadan', 'benin', 'enugu', 
+                'pharcourt', 'kaduna', 'jos', 'yola', 'kano'
+            ];
+            
+            numberInputs.forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            
+            // Clear notes
+            document.getElementById('notes').value = '';
+            
+            // Reset total display
+            document.getElementById('calculated-total').textContent = '0 MW';
+            document.getElementById('total').value = 0;
+            
+            // Set default date and time
+            setDefaultDateTime();
+        }
+
+        function formatNumber(num) {
+            const n = parseInt(num || 0);
+            return n.toLocaleString('en-US');
+        }
+
+        function showNotification(message, type = 'info') {
+            // Remove any existing notification
+            const existingNotification = document.querySelector('.notification');
+            if (existingNotification) {
+                existingNotification.remove();
+            }
+            
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i>
+                <span>${message}</span>
+                <button class="notification-close"><i class="fas fa-times"></i></button>
+            `;
+            
+            // Add close button event
+            const closeBtn = notification.querySelector('.notification-close');
+            closeBtn.addEventListener('click', () => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            });
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.style.animation = 'slideOut 0.3s ease';
+                    setTimeout(() => notification.remove(), 300);
+                }
+            }, 5000);
+            
+            // Add to page
+            document.body.appendChild(notification);
+        }
+
+        // ============================================
+        // RESPONSIVE CHART UPDATES
+        // ============================================
+        window.addEventListener('resize', function() {
+            if (gridData.length > 0) {
+                updateCharts();
+            }
+        });
+    </script>
+</body>
+</html>
